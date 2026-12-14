@@ -1,0 +1,57 @@
+var TimeLimitedCache = function() {
+    this.cache = new Map();
+};
+
+/** 
+ * @param {number} key
+ * @param {number} value
+ * @param {number} duration
+ * @return {boolean}
+ */
+TimeLimitedCache.prototype.set = function(key, value, duration) {
+    const now = Date.now();
+
+    const exists =
+        this.cache.has(key) &&
+        this.cache.get(key).expireTime > now;
+
+    this.cache.set(key, {
+        value,
+        expireTime: now + duration
+    });
+
+    return exists;
+};
+
+/** 
+ * @param {number} key
+ * @return {number}
+ */
+TimeLimitedCache.prototype.get = function(key) {
+    const now = Date.now();
+
+    if (
+        this.cache.has(key) &&
+        this.cache.get(key).expireTime > now
+    ) {
+        return this.cache.get(key).value;
+    }
+
+    return -1;
+};
+
+/** 
+ * @return {number}
+ */
+TimeLimitedCache.prototype.count = function() {
+    const now = Date.now();
+    let count = 0;
+
+    for (const [key, data] of this.cache) {
+        if (data.expireTime > now) {
+            count++;
+        }
+    }
+
+    return count;
+};
